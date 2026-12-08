@@ -1,0 +1,130 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          /* mock CMS enrollment file (MBSF) and plan-type lookup standing in for the VRDC libraries */
+3          libname _uplds (work);
+NOTE: Library _UPLDS uses 1 concatenated paths.
+4          libname MBSF (work);
+NOTE: Library MBSF uses 1 concatenated paths.
+5          libname SH054820 (work);
+NOTE: Library SH054820 uses 1 concatenated paths.
+6          data _uplds.GIL34_plan_type;
+7            length contract $5 PBP $3 C_D_Coverage $6 SNP_Type $12;
+8            contract='H1234'; PBP='001'; C_D_Coverage='MA-PD'; SNP_Type='Non-SNP'; output;
+9            contract='S5678'; PBP='002'; C_D_Coverage=''; SNP_Type='Non-SNP'; output;
+10           contract='H9999'; PBP='010'; C_D_Coverage='MA Only'; SNP_Type='D-SNP'; output;
+11         run;
+NOTE: DATA _UPLDS.GIL34_PLAN_TYPE
+
+
+NOTE: The data set _UPLDS.GIL34_PLAN_TYPE has 3 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+12         data MBSF.MBSF_ABCD_2020;
+13           length BENE_ID $15;
+14           array MDCR_Status_CODE_(12) $2 MDCR_Status_CODE_01-MDCR_Status_CODE_12;
+15           array CST_SHR_GRP_CD_(12) $2 CST_SHR_GRP_CD_01-CST_SHR_GRP_CD_12;
+16           array PTC_CNTRCT_ID_(12) $5 PTC_CNTRCT_ID_01-PTC_CNTRCT_ID_12;
+17           array PTC_PBP_ID_(12) $3 PTC_PBP_ID_01-PTC_PBP_ID_12;
+18           array PTD_CNTRCT_ID_(12) $5 PTD_CNTRCT_ID_01-PTD_CNTRCT_ID_12;
+19           array PTD_PBP_ID_(12) $3 PTD_PBP_ID_01-PTD_PBP_ID_12;
+20           do bene=1 to 3;
+21             BENE_ID=cats("B00",bene);
+22             do m=1 to 12;
+23               MDCR_Status_CODE_(m)="10";
+24               CST_SHR_GRP_CD_(m)=ifc(bene=2,"09","03");
+25               PTC_CNTRCT_ID_(m)=""; PTD_CNTRCT_ID_(m)="";
+26               PTC_PBP_ID_(m)=""; PTD_PBP_ID_(m)="";
+27               if bene=1 then do; PTC_CNTRCT_ID_(m)="H1234"; PTC_PBP_ID_(m)="001"; end;
+28               else if bene=2 and m<=6 then do; PTC_CNTRCT_ID_(m)="0"; PTD_CNTRCT_ID_(m)="S5678"; PTD_PBP_ID_(m)="002"; end;
+29             end;
+30             output;
+31           end;
+32           drop bene m;
+33         run;
+NOTE: DATA MBSF.MBSF_ABCD_2020
+
+
+NOTE: The data set MBSF.MBSF_ABCD_2020 has 3 observations and 73 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+34
+35         %let input = _uplds;
+36         %let StartingEnrollment = MBSF.MBSF_ABCD_2020;
+37         %let HRT = SH054820; /*HRT processed FFS lib*/
+38         %let out = SH054820;
+39         %let pfx = GIL_BW;
+40         %let pdeyr = 2020;
+41
+42         /*Summarize MM's Across all Fields*/
+43         data &out..&pfx._StartEnrollTemp;
+44         	set &StartingEnrollment.;
+45
+46         	array MDCR_Status_CODE_ (12) MDCR_Status_CODE_01-MDCR_Status_CODE_12 ;
+47         	array CST_SHR_GRP_CD_ (12) CST_SHR_GRP_CD_01-CST_SHR_GRP_CD_12;
+48         	array PTC_CNTRCT_ID_ (12) PTC_CNTRCT_ID_01-PTC_CNTRCT_ID_12;
+49         	array PTD_CNTRCT_ID_ (12) PTD_CNTRCT_ID_01-PTD_CNTRCT_ID_12;
+50         	array LI (12) LI1-LI12;
+51
+52         	/*Get total LI and Dual Month for each member, note that we have total enroll in prior step*/
+53         	/*Arrays were giving warning 'invalid numeric data' for N and Y values, swapping to 1/0*/
+54         	do i = 1 to 12;
+55         		if CST_SHR_GRP_CD_[i] in  ('09','10','13') then LI[i] = 0;
+56         			else LI[i] =1;
+57         	end;
+58         run;
+NOTE: DATA SH054820.GIL_BW_STARTENROLLTEMP
+
+
+NOTE: There were 3 observations read from the data set MBSF.MBSF_ABCD_2020.
+NOTE: The data set SH054820.GIL_BW_STARTENROLLTEMP has 3 observations and 86 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+59
+60         *Read in GIL34_plan_type, create format (MNM - alternative to hash table or left join);
+61         %macro crtfmt_plantype(tblname, fname, ftype);
+62         data &tblname/view=&tblname;
+63         set &input..GIL34_plan_type end=done;
+64         retain fmtname "&fname" hlo ' ' type "&ftype";
+65         length start $8;
+66         start = trim(contract) || trim(PBP);
+67         label=&tblname;
+68         output;
+69         if (done) then do;
+70         	hlo="O";
+71         	label='';
+72         	output;
+73         end;
+74         proc format cntlin=&tblname;
+75         run;
+76         %mend crtfmt_plantype;
+77
+78         %crtfmt_plantype(C_D_Coverage, $C_D_Cov, C);
+NOTE: DATA step view saved: C_D_Coverage
+NOTE: PROC FORMAT library=WORK
+
+NOTE: Executing DATA step view: C_D_Coverage
+NOTE: DATA WORK.C_D_COVERAGE
+
+
+NOTE: There were 3 observations read from the data set _UPLDS.GIL34_PLAN_TYPE.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Format $C_D_COV has been output.
+79         %crtfmt_plantype(SNP_Type, $SNP_Type, C);
+NOTE: DATA step view saved: SNP_Type
+NOTE: PROC FORMAT library=WORK
+
+NOTE: Executing DATA step view: SNP_Type
+NOTE: DATA WORK.SNP_TYPE
+
+
+NOTE: There were 3 observations read from the data set _UPLDS.GIL34_PLAN_TYPE.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: Format $SNP_TYPE has been output.
+80

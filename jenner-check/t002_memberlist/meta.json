@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_memberlist",
+  "source_file": "GIL_LEN Main Code.sas",
+  "source_blob_sha": "fc359455d1e940c421037539f7c05648409280ac",
+  "source_commit": "ed90a74bb0491ec7a95236fc3d67a190d07ce818",
+  "notes": "%PULL_Member_PDE for two months, PDE stack, merged PDE+FFS member list and PROC SUMMARY unique list; mock pde2020 tables and FFS member list, libnames mapped to WORK."
+}

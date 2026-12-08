@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_enroll_li_formats",
+  "source_file": "GIL_LEN Main Code.sas",
+  "source_blob_sha": "fc359455d1e940c421037539f7c05648409280ac",
+  "source_commit": "ed90a74bb0491ec7a95236fc3d67a190d07ce818",
+  "notes": "LI/dual-month array step and the %crtfmt_plantype cntlin format builder; mock MBSF enrollment and GIL34_plan_type tables, libnames mapped to WORK."
+}

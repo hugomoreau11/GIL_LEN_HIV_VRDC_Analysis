@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_revenue_pull",
+  "source_file": "GIL_LEN Main Code.sas",
+  "source_blob_sha": "fc359455d1e940c421037539f7c05648409280ac",
+  "source_commit": "ed90a74bb0491ec7a95236fc3d67a190d07ce818",
+  "notes": "%inst_pull_monthly revenue pull for two months plus the stacked revenue table, PROC SUMMARY unique lines and PROC SQL member list; mock RIFQ2020 revenue/line tables stand in for VRDC, libnames mapped to WORK."
+}

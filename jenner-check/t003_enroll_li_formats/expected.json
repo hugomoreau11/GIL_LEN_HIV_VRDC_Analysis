@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-08T04:06:55.623668Z",
+  "_captured_run_id": "r_4ef37e8d1dca4b66b7fa20738012cb51",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set _UPLDS.GIL34_PLAN_TYPE has 3 observations and 4 variables.",
+    "NOTE: The data set MBSF.MBSF_ABCD_2020 has 3 observations and 73 variables.",
+    "NOTE: The data set SH054820.GIL_BW_STARTENROLLTEMP has 3 observations and 86 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

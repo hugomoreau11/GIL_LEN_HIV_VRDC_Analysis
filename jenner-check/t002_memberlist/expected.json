@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-08T04:06:53.521129Z",
+  "_captured_run_id": "r_a02277e530b24372aaf09dd909e7dbe2",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set PDE2020.PDE_DEMO_2020_01 has 3 observations and 2 variables.",
+    "NOTE: The data set PDE2020.PDE_DEMO_2020_02 has 2 observations and 2 variables.",
+    "NOTE: The data set SH054820.GIL_BW_MEMBERLIST_FFS has 2 observations and 2 variables.",
+    "NOTE: Table WORK.DEMO_01_TROGARZO created, with 1 rows and 2 columns."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

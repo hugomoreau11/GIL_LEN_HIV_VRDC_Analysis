@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-08T04:06:52.591271Z",
+  "_captured_run_id": "r_d9206e70af274697a22d765c061c56cd",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set RIFQ2020.INPATIENT_REVENUE_01 has 2 observations and 12 variables.",
+    "NOTE: The data set RIFQ2020.SNF_REVENUE_01 has 2 observations and 12 variables.",
+    "NOTE: The data set RIFQ2020.OUTPATIENT_REVENUE_01 has 2 observations and 12 variables.",
+    "NOTE: The data set RIFQ2020.BCARRIER_LINE_01 has 2 observations and 12 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

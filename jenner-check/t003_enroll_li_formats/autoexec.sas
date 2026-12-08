@@ -1,0 +1,33 @@
+options obs=100; /* cap input rows for the captured run */
+/* mock CMS enrollment file (MBSF) and plan-type lookup standing in for the VRDC libraries */
+libname _uplds (work);
+libname MBSF (work);
+libname SH054820 (work);
+data _uplds.GIL34_plan_type;
+  length contract $5 PBP $3 C_D_Coverage $6 SNP_Type $12;
+  contract='H1234'; PBP='001'; C_D_Coverage='MA-PD'; SNP_Type='Non-SNP'; output;
+  contract='S5678'; PBP='002'; C_D_Coverage=''; SNP_Type='Non-SNP'; output;
+  contract='H9999'; PBP='010'; C_D_Coverage='MA Only'; SNP_Type='D-SNP'; output;
+run;
+data MBSF.MBSF_ABCD_2020;
+  length BENE_ID $15;
+  array MDCR_Status_CODE_(12) $2 MDCR_Status_CODE_01-MDCR_Status_CODE_12;
+  array CST_SHR_GRP_CD_(12) $2 CST_SHR_GRP_CD_01-CST_SHR_GRP_CD_12;
+  array PTC_CNTRCT_ID_(12) $5 PTC_CNTRCT_ID_01-PTC_CNTRCT_ID_12;
+  array PTC_PBP_ID_(12) $3 PTC_PBP_ID_01-PTC_PBP_ID_12;
+  array PTD_CNTRCT_ID_(12) $5 PTD_CNTRCT_ID_01-PTD_CNTRCT_ID_12;
+  array PTD_PBP_ID_(12) $3 PTD_PBP_ID_01-PTD_PBP_ID_12;
+  do bene=1 to 3;
+    BENE_ID=cats("B00",bene);
+    do m=1 to 12;
+      MDCR_Status_CODE_(m)="10";
+      CST_SHR_GRP_CD_(m)=ifc(bene=2,"09","03");
+      PTC_CNTRCT_ID_(m)=""; PTD_CNTRCT_ID_(m)="";
+      PTC_PBP_ID_(m)=""; PTD_PBP_ID_(m)="";
+      if bene=1 then do; PTC_CNTRCT_ID_(m)="H1234"; PTC_PBP_ID_(m)="001"; end;
+      else if bene=2 and m<=6 then do; PTC_CNTRCT_ID_(m)="0"; PTD_CNTRCT_ID_(m)="S5678"; PTD_PBP_ID_(m)="002"; end;
+    end;
+    output;
+  end;
+  drop bene m;
+run;
